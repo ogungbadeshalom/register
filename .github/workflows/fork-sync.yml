@@ -9,8 +9,6 @@ on:
 permissions:
   contents: write
   issues: write
-  # Sync merges pull upstream's workflow-file changes; GITHUB_TOKEN (repo-
-  # scoped, dies with the run) needs this to push them. Standard for fork-sync.
   workflows: write
 
 jobs:

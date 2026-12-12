@@ -33,10 +33,13 @@ jobs:
           # never inject workflows into the fork — the sync token also can't
           # push them, so reverting is required for the run to succeed).
           if git merge --no-commit --no-ff upstream/main 2>/dev/null; then
-            # Restore the fork's OWN workflow files from HEAD (plain `git checkout
-            # -- path` restores from the index, which already holds upstream's
-            # merged copy — the push would then be rejected for touching
-            # .github/workflows without workflows permission).
+            # Reset .github/workflows to EXACTLY the fork's version from HEAD.
+            # Plain `git checkout -- path` restores from the index (upstream's
+            # merged copy) and plain `git checkout HEAD -- path` only reverts
+            # existing files — upstream-added NEW workflows survive both and the
+            # push gets rejected (no workflows permission). rm + restore forces
+            # the dir to match HEAD byte-for-byte, deletions included.
+            rm -rf .github/workflows
             git checkout HEAD -- .github/workflows 2>/dev/null || true
             # Nothing-to-commit happens when upstream's only drift since our
             # last sync was workflow files (reverted above) — that's a clean

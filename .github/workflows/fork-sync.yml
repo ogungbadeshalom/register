@@ -34,11 +34,11 @@ jobs:
           # push them, so reverting is required for the run to succeed).
           if git merge --no-commit --no-ff upstream/main 2>/dev/null; then
             # Reset .github/workflows to EXACTLY the fork's version from HEAD.
-            # Plain `git checkout -- path` restores from the index (upstream's
-            # merged copy) and plain `git checkout HEAD -- path` only reverts
-            # existing files — upstream-added NEW workflows survive both and the
-            # push gets rejected (no workflows permission). rm + restore forces
-            # the dir to match HEAD byte-for-byte, deletions included.
+            # 1) unstage the dir (resets index entries incl. upstream-new files)
+            # 2) wipe the worktree copy 3) restore HEAD's version into both.
+            # Any one of these alone leaks upstream's workflow changes and the
+            # push gets rejected (no workflows permission on the sync token).
+            git reset -q .github/workflows 2>/dev/null || true
             rm -rf .github/workflows
             git checkout HEAD -- .github/workflows 2>/dev/null || true
             # Nothing-to-commit happens when upstream's only drift since our
